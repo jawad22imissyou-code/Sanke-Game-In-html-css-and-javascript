@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Snake Game</title>
+  <style>
+    body {
+      margin: 0;Here's the modified code with the pause and play functionality:
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- ... -->
+</head>
+<body>
+    <!-- ... -->
+    <button id="pause-button">Pause</button>
+    <script>
+        // ...
+        let isGamePaused = false;
+        let pauseButton = document.getElementById("pause-button");
+
+        pauseButton.style.display = 'none';
+
+        function pauseGame() {
+            isGamePaused = true;
+            clearInterval(gameLoopInterval);
+            pauseButton.textContent = "Resume";
+        }
+
+        function resumeGame() {
+            isGamePaused = false;
+            gameLoopInterval = setInterval(gameLoop, 100);
+            pauseButton.textContent = "Pause";
+        }
+
+        pauseButton.addEventListener("click", () => {
+            if (isGamePaused) {
+                resumeGame();
+            } else {
+                pauseGame();
+            }
+        });
+
+        function startGame() {
+            startScreen.style.display = 'none';
+            pauseButton.style.display = 'block';
+            gameLoopInterval = setInterval(gameLoop, 100);
+        }
+
+        function gameLoop() {
+            if (!isGamePaused) {
+                update();
+                draw();
+            }
+        }
+
+        // ...
+    </script>
+</body>
+</html>
+
+
+In this code:
+
+- We added a pause-button element to the HTML.
+- We created pauseGame and resumeGame functions to pause and resume the game loop.
+- We added an event listener to the pause button to toggle between pausing and resuming the game.
+- We modified the startGame function to display the pause button when the game starts.
+- We modified the gameLoop function to check if the game is paused before updating and drawing the game state.
+
+With these changes, you can pause and resume the game by clicking the pause button. The button's text will toggle between "Pause" and "Resume" based on the game's state.
+
+You can also add a keyboard shortcut to pause and resume the game. For example, you can use the "P" key:
+
+
+document.addEventListener("keydown", (e) => {
+    // ...
+    if (e.key === "p") {
+        if (isGamePaused) {
+            resumeGame();
+        } else {
+            pauseGame();
+        }
+    }
+});
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background-color: #2c3e50; /* A darker, professional background color */
+      font-family: 'Courier New', monospace; /* A classic gaming font */
+      color: #ecf0f1; /* Light text for contrast */
+      flex-direction: column;
+    }
+    #game-container {
+      display: flex;
+      gap: 30px; /* Space between canvas and scoreboard */
+      align-items: flex-start;
+      position: relative;
+    }
+    canvas {
+      border: 6px solid #e74c3c; /* Increased border size and a vibrant color */
+      background-color: #34495e; /* A dark canvas background */
+      box-shadow: 0 0 20px rgba(0,0,0,0.5); /* A subtle shadow */
+    }
+    .score-panel {
+      position: absolute;
+      top: 0;
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      padding: 10px;
+      box-sizing: border-box;
+      z-index: 10;
+    }
+    #score {
+      color: #2ecc71; /* Green for current score */
+      font-size: 24px;
+      font-weight: bold;
+      left: 20px;
+    }
+    #high-score-board {
+      text-align: right;
+      font-size: 18px;
+      right: 20px;
+    }
+    .game-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.7);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 20;
+      flex-direction: column;
+      text-align: center;
+    }
+    .overlay-content {
+      background-color: #34495e;
+      padding: 30px;
+      border-radius: 10px;
+      border: 3px solid #e74c3c;
+      max-width: 80%;
+      color: #ecf0f1;
+    }
+    .overlay-content h2 {
+      color: #3498db;
+    }
+    .overlay-content button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      background-color: #2ecc71;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="score-panel">
+    <div id="score">Score: 0</div>
+    <div id="high-score-board">
+      <h3>High Scores</h3>
+      <p>High: <span id="highScore">0</span></p>
+      <p>Last 1: <span id="lastScore1">0</span></p>
+      <p>Last 2: <span id="lastScore2">0</span></p>
+    </div>
+  </div>
+  <canvas id="gameCanvas" width="400" height="400"></canvas>
+  <div class="game-overlay" id="start-screen">
+    <div class="overlay-content">
+      <h2>Welcome to Snake!</h2>
+      <p><strong>Rules:</strong> Eat the red food to grow and score points. Avoid hitting the walls or yourself!</p>
+      <p><strong>Controls:</strong> Use the <strong>Arrow Keys</strong> to change the snake's direction.</p>
+      <button id="startButton">Start Game</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const scoreDisplay = document.getElementById("score");
+    const startScreen = document.getElementById("start-screen");
+    const startButton = document.getElementById("startButton");
+    const highScoreDisplay = document.getElementById("highScore");
+    const lastScore1Display = document.getElementById("lastScore1");
+    const lastScore2Display = document.getElementById("lastScore2");
+
+    const gridSize = 20;
+    let snake = [{ x: 200, y: 200 }];
+    let direction = { x: 0, y: 0 };
+    let food = spawnFood();
+    let score = 0;
+    let gameLoopInterval;
+
+    let highScore = localStorage.getItem("highScore") || 0;
+    let lastScores = JSON.parse(localStorage.getItem("lastScores")) || [0, 0];
+
+    function updateScores() {
+      highScoreDisplay.textContent = highScore;
+      lastScore1Display.textContent = lastScores[0];
+      lastScore2Display.textContent = lastScores[1];
+    }
+
+    function saveScores() {
+      localStorage.setItem("highScore", highScore);
+      localStorage.setItem("lastScores", JSON.stringify(lastScores));
+    }
+
+    function spawnFood() {
+      return {
+        x: Math.floor(Math.random() * canvas.width / gridSize) * gridSize,
+        y: Math.floor(Math.random() * canvas.height / gridSize) * gridSize
+      };
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "red";
+      ctx.fillRect(food.x, food.y, gridSize, gridSize);
+      ctx.fillStyle = "lime";
+      snake.forEach(segment => {
+        ctx.fillRect(segment.x, segment.y, gridSize, gridSize);
+      });
+      scoreDisplay.textContent = "Score: " + score;
+    }
+
+    function update() {
+      const head = {
+        x: snake[0].x + direction.x * gridSize,
+        y: snake[0].y + direction.y * gridSize
+      };
+      snake.unshift(head);
+
+      if (head.x === food.x && head.y === food.y) {
+        score++;
+        food = spawnFood();
+      } else {
+        snake.pop();
+      }
+
+      if (
+        head.x < 0 || head.x >= canvas.width ||
+        head.y < 0 || head.y >= canvas.height ||
+        snake.slice(1).some(segment => segment.x === head.x && segment.y === head.y)
+      ) {
+        clearInterval(gameLoopInterval);
+        
+        lastScores.unshift(score);
+        if (lastScores.length > 2) {
+            lastScores.pop();
+        }
+        if (score > highScore) {
+            highScore = score;
+        }
+        saveScores();
+        updateScores();
+
+        alert("Game Over! Final Score: " + score);
+        resetGame();
+      }
+    }
+
+    function startGame() {
+        startScreen.style.display = 'none';
+        gameLoopInterval = setInterval(gameLoop, 100);
+    }
+    
+    function gameLoop() {
+      update();
+      draw();
+    }
+
+    function resetGame() {
+        snake = [{ x: 200, y: 200 }];
+        direction = { x: 0, y: 0 };
+        food = spawnFood();
+        score = 0;
+        draw();
+        startScreen.style.display = 'flex';
+    }
+
+    document.addEventListener("keydown", e => {
+      // The only change is in the conditional logic below
+      switch (e.key) {
+        case "ArrowUp": if (direction.y !== 1) direction = { x: 0, y: -1 }; break;
+        case "ArrowDown": if (direction.y !== -1) direction = { x: 0, y: 1 }; break;
+        case "ArrowLeft": if (direction.x !== 1) direction = { x: -1, y: 0 }; break;
+        case "ArrowRight": if (direction.x !== -1) direction = { x: 1, y: 0 }; break;
+      }
+    });
+
+    startButton.addEventListener("click", startGame);
+
+    // Initial setup
+    updateScores();
+    draw();
+  </script>
+</body>
+</html>
